@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\CryptoHelper;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PostController extends Controller
 {
@@ -26,8 +27,16 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+        ]);
+
+        $post = Post::create($validated);
+
         return response()->json([
-            $request->all()
+            'payload' => CryptoHelper::encrypt($post),
+            'status' => 'success',
         ]);
     }
 
